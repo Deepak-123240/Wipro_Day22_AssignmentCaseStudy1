@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Image Gallery - PMS</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .gallery-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3rem 0;
+            margin-bottom: 2rem;
+            border-radius: 0 0 30px 30px;
+        }
+        .gallery-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        .upload-zone {
+            background: white;
+            border: 3px dashed #dee2e6;
+            border-radius: 20px;
+            padding: 3rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .upload-zone:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+        .upload-zone.dragover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+            transform: scale(1.02);
+        }
+        .upload-icon {
+            font-size: 4rem;
+            color: #ccc;
+            margin-bottom: 1rem;
+        }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .image-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .image-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+        .image-container {
+            position: relative;
+            height: 200px;
+            overflow: hidden;
+        }
+        .gallery-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        .image-card:hover .gallery-image {
+            transform: scale(1.1);
+        }
+        .image-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.8), rgba(118, 75, 162, 0.8));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .image-card:hover .image-overlay {
+            opacity: 1;
+        }
+        .overlay-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        .overlay-btn {
+            background: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #667eea;
+            transition: all 0.3s ease;
+        }
+        .overlay-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .image-info {
+            padding: 1rem;
+        }
+        .image-name {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+        .image-size {
+            color: #666;
+            font-size: 0.8rem;
+        }
+        .btn-upload {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 15px;
+            padding: 15px 30px;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .btn-upload:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+            color: white;
+        }
+        .modal-content {
+            border-radius: 20px;
+            border: none;
+        }
+        .modal-image {
+            max-width: 100%;
+            max-height: 70vh;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+        .progress {
+            height: 8px;
+            border-radius: 10px;
+            margin-top: 1rem;
+        }
+        .progress-bar {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+        }
+        .sample-images {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        .sample-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        .sample-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+        .sample-item {
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        .sample-item:hover {
+            transform: scale(1.05);
+        }
+        .sample-img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+        }
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="admin-dashboard.html">
+                <i class="fas fa-cube me-2"></i>PMS Admin
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a href="admin-dashboard.html" class="btn btn-outline-light me-3">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+                <button class="btn btn-outline-light" onclick="logout()">
+                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Gallery Header -->
+    <div class="gallery-header">
+        <div class="container text-center">
+            <h1 class="gallery-title">Product Image Gallery</h1>
+            <p class="mb-0">Manage your product images with ease</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Upload Zone -->
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+            <div class="upload-icon">
+                <i class="fas fa-cloud-upload-alt"></i>
+            </div>
+            <h4>Drag & Drop Images Here</h4>
+            <p class="text-muted">or click to browse files</p>
+            <button class="btn btn-upload">
+                <i class="fas fa-plus me-2"></i>Select Images
+            </button>
+            <input type="file" id="fileInput" multiple accept="image/*" style="display: none;">
+        </div>
+
+        <!-- Upload Progress -->
+        <div id="uploadProgress" style="display: none;">
+            <div class="progress">
+                <div class="progress-bar" role="progressbar" style="width: 0%"></div>
+            </div>
+            <div class="text-center mt-2">
+                <span id="progressText">Uploading...</span>
+            </div>
+        </div>
+
+        <!-- Sample Images Section -->
+        <div class="sample-images">
+            <h3 class="sample-title">Sample Product Images</h3>
+            <p class="text-center text-muted mb-4">Click on any sample image to use it for your products</p>
+            <div class="sample-grid">
+                <div class="sample-item" onclick="useSampleImage('https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&h=300&fit=crop&crop=center', 'Vintage Watch')">
+                    <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&h=300&fit=crop&crop=center" alt="Vintage Watch" class="sample-img">
+                    <small>Vintage Watch</small>
+                </div>
+                <div class="sample-item" onclick="useSampleImage('https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=400&h=300&fit=crop&crop=center', 'Sunglasses')">
+                    <img src="https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=400&h=300&fit=crop&crop=center" alt="Sunglasses" class="sample-img">
+                    <small>Sunglasses</small>
+                </div>
+                <div class="sample-item" onclick="useSampleImage('https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&h=300&fit=crop&crop=center', 'Red Sneakers')">
+                    <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&h=300&fit=crop&crop=center" alt="Red Sneakers" class="sample-img">
+                    <small>Red Sneakers</small>
+                </div>
+                <div class="sample-item" onclick="useSampleImage('https://images.unsplash.com/photo-1484704849700-f032a568e944?w=400&h=300&fit=crop&crop=center', 'Headphones')">
+                    <img src="https://images.unsplash.com/photo-1484704849700-f032a568e944?w=400&h=300&fit=crop&crop=center" alt="Headphones" class="sample-img">
+                    <small>Headphones</small>
+                </div>
+                <div class="sample-item" onclick="useSampleImage('https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=300&fit=crop&crop=center', 'Laptop')">
+                    <img src="https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=300&fit=crop&crop=center" alt="Laptop" class="sample-img">
+                    <small>Laptop</small>
+                </div>
+                <div class="sample-item" onclick="useSampleImage('https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&h=300&fit=crop&crop=center', 'Smartphone')">
+                    <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&h=300&fit=crop&crop=center" alt="Smartphone" class="sample-img">
+                    <small>Smartphone</small>
+                </div>
+                <div class="sample-item" onclick="useSampleImage('https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=400&h=300&fit=crop&crop=center', 'Perfume')">
+                    <img src="https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=400&h=300&fit=crop&crop=center" alt="Perfume" class="sample-img">
+                    <small>Perfume</small>
+                </div>
+                <div class="sample-item" onclick="useSampleImage('https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400&h=300&fit=crop&crop=center', 'Backpack')">
+                    <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400&h=300&fit=crop&crop=center" alt="Backpack" class="sample-img">
+                    <small>Backpack</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gallery Grid -->
+        <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+
+    <!-- Image View Modal -->
+    <div class="modal fade" id="imageModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="imageModalTitle">Image Preview</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <img id="modalImage" src="" alt="" class="modal-image">
+                    <div class="mt-3">
+                        <button class="btn btn-primary me-2" onclick="copyImageUrl()">
+                            <i class="fas fa-copy me-2"></i>Copy URL
+                        </button>
+                        <button class="btn btn-success me-2" onclick="useForProduct()">
+                            <i class="fas fa-check me-2"></i>Use for Product
+                        </button>
+                        <button class="btn btn-danger" onclick="deleteImage()">
+                            <i class="fas fa-trash me-2"></i>Delete
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast for notifications -->
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+        <div id="toast" class="toast" role="alert">
+            <div class="toast-header">
+                <i class="fas fa-info-circle text-primary me-2"></i>
+                <strong class="me-auto">Gallery</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body" id="toastMessage">
+                <!-- Toast message will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let uploadedImages = [];
+        let currentImageUrl = '';
+        let currentImageId = '';
+
+        // Initialize gallery on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initGallery();
+        });
+
+        // Initialize gallery
+        function initGallery() {
+            uploadedImages = JSON.parse(sessionStorage.getItem('pms_gallery_images')) || [];
+            displayGallery();
+            setupDragAndDrop();
+            setupFileInput();
+        }
+
+        // Setup drag and drop functionality
+        function setupDragAndDrop() {
+            const uploadZone = document.getElementById('uploadZone');
+
+            uploadZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadZone.classList.add('dragover');
+            });
+
+            uploadZone.addEventListener('dragleave', () => {
+                uploadZone.classList.remove('dragover');
+            });
+
+            uploadZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadZone.classList.remove('dragover');
+                const files = Array.from(e.dataTransfer.files).filter(file => file.type.startsWith('image/'));
+                if (files.length > 0) {
+                    handleFileUpload(files);
+                }
+            });
+        }
+
+        // Setup file input
+        function setupFileInput() {
+            const fileInput = document.getElementById('fileInput');
+            fileInput.addEventListener('change', (e) => {
+                const files = Array.from(e.target.files);
+                if (files.length > 0) {
+                    handleFileUpload(files);
+                }
+            });
+        }
+
+        // Handle file upload
+        function handleFileUpload(files) {
+            const progressContainer = document.getElementById('uploadProgress');
+            const progressBar = document.querySelector('.progress-bar');
+            const progressText = document.getElementById('progressText');
+
+            progressContainer.style.display = 'block';
+            let processed = 0;
+
+            files.forEach((file, index) => {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const imageData = {
+                        id: Date.now() + index,
+                        name: file.name,
+                        url: e.target.result,
+                        size: formatFileSize(file.size),
+                        uploadDate: new Date().toLocaleString()
+                    };
+
+                    uploadedImages.push(imageData);
+                    processed++;
+
+                    // Update progress
+                    const progress = (processed / files.length) * 100;
+                    progressBar.style.width = progress + '%';
+                    progressText.textContent = `Processing ${processed} of ${files.length} images...`;
+
+                    // If all files processed
+                    if (processed === files.length) {
+                        setTimeout(() => {
+                            progressContainer.style.display = 'none';
+                            saveImages();
+                            displayGallery();
+                            showToast(`Successfully uploaded ${files.length} image(s)!`);
+                            
+                            // Reset file input
+                            document.getElementById('fileInput').value = '';
+                        }, 500);
+                    }
+                };
+
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Save images to session storage
+        function saveImages() {
+            sessionStorage.setItem('pms_gallery_images', JSON.stringify(uploadedImages));
+        }
+
+        // Display gallery
+        function displayGallery() {
+            const galleryGrid = document.getElementById('galleryGrid');
+            
+            if (uploadedImages.length === 0) {
+                galleryGrid.innerHTML = '<div class="col-12 text-center"><p class="text-muted">No images uploaded yet. Upload some images to get started!</p></div>';
+                return;
+            }
+
+            galleryGrid.innerHTML = uploadedImages.map(image => `
+                <div class="image-card">
+                    <div class="image-container">
+                        <img src="${image.url}" alt="${image.name}" class="gallery-image">
+                        <div class="image-overlay">
+                            <div class="overlay-buttons">
+                                <button class="overlay-btn" onclick="viewImage('${image.id}')" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="overlay-btn" onclick="copyImageUrl('${image.url}')" title="Copy URL">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                                <button class="overlay-btn" onclick="deleteImageById('${image.id}')" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="image-info">
+                        <div class="image-name">${image.name}</div>
+                        <div class="image-size">${image.size} • ${image.uploadDate}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // View image in modal
+        function viewImage(imageId) {
+            const image = uploadedImages.find(img => img.id == imageId);
+            if (image) {
+                currentImageUrl = image.url;
+                currentImageId = imageId;
+                
+                document.getElementById('modalImage').src = image.url;
+                document.getElementById('imageModalTitle').textContent = image.name;
+                
+                const modal = new bootstrap.Modal(document.getElementById('imageModal'));
+                modal.show();
+            }
+        }
+
+        // Copy image URL to clipboard
+        function copyImageUrl(url = currentImageUrl) {
+            navigator.clipboard.writeText(url).then(() => {
+                showToast('Image URL copied to clipboard!');
+            }).catch(() => {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = url;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showToast('Image URL copied to clipboard!');
+            });
+        }
+
+        // Use sample image
+        function useSampleImage(url, name) {
+            const imageData = {
+                id: Date.now(),
+                name: name + ' (Sample)',
+                url: url,
+                size: 'External',
+                uploadDate: new Date().toLocaleString()
+            };
+
+            uploadedImages.push(imageData);
+            saveImages();
+            displayGallery();
+            showToast(`Added ${name} to your gallery!`);
+        }
+
+        // Delete image by ID
+        function deleteImageById(imageId) {
+            if (confirm('Are you sure you want to delete this image?')) {
+                uploadedImages = uploadedImages.filter(img => img.id != imageId);
+                saveImages();
+                displayGallery();
+                showToast('Image deleted successfully!');
+            }
+        }
+
+        // Delete current image (from modal)
+        function deleteImage() {
+            if (currentImageId) {
+                deleteImageById(currentImageId);
+                const modal = bootstrap.Modal.getInstance(document.getElementById('imageModal'));
+                modal.hide();
+            }
+        }
+
+        // Use image for product
+        function useForProduct() {
+            if (currentImageUrl) {
+                // Store the selected image URL for use in product creation
+                sessionStorage.setItem('selected_product_image', currentImageUrl);
+                showToast('Image selected for product use!');
+                
+                // Close modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('imageModal'));
+                modal.hide();
+                
+                // Optionally redirect to add product page
+                // window.location.href = 'add-product.html';
+            }
+        }
+
+        // Format file size
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // Show toast notification
+        function showToast(message) {
+            document.getElementById('toastMessage').textContent = message;
+            const toast = new bootstrap.Toast(document.getElementById('toast'));
+            toast.show();
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                sessionStorage.clear();
+                window.location.href = 'index.html';
+            }
+        }
+
+        // Clear all images (for testing)
+        function clearGallery() {
+            if (confirm('Are you sure you want to clear all images? This cannot be undone.')) {
+                uploadedImages = [];
+                saveImages();
+                displayGallery();
+                showToast('Gallery cleared!');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - PMS</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            padding: 3rem;
+            max-width: 400px;
+            width: 100%;
+            margin: 2rem auto;
+            position: relative;
+            overflow: hidden;
+        }
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+        }
+        .brand-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .brand-logo i {
+            font-size: 3rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            display: block;
+            animation: pulse 2s infinite;
+        }
+        .brand-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        .brand-subtitle {
+            color: #666;
+            font-size: 0.95rem;
+        }
+        .form-floating {
+            margin-bottom: 1rem;
+            position: relative;
+        }
+        .form-control {
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 1rem;
+            padding-left: 3rem;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.8);
+            font-size: 0.95rem;
+        }
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+            background: white;
+        }
+        .form-floating label {
+            padding-left: 3rem;
+            color: #666;
+        }
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            z-index: 2;
+        }
+        .password-toggle {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #999;
+            cursor: pointer;
+            z-index: 2;
+            padding: 0;
+            width: 20px;
+            height: 20px;
+        }
+        .password-toggle:hover {
+            color: #667eea;
+        }
+        .btn-login {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 15px;
+            padding: 15px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-bottom: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+            background: linear-gradient(45deg, #5a6fd8, #6a4190);
+        }
+        .btn-login:active {
+            transform: translateY(0);
+        }
+        .btn-login.loading {
+            color: transparent;
+        }
+        .btn-login .spinner-border {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+        }
+        .signup-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e0e0e0;
+        }
+        .signup-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+        .signup-link a:hover {
+            color: #5a6fd8;
+            text-decoration: underline;
+        }
+        .alert {
+            border-radius: 15px;
+            border: none;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+        .demo-credentials {
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 15px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.85rem;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+        }
+        .demo-credentials h6 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+        .demo-user {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.25rem;
+        }
+        .demo-user:last-child {
+            margin-bottom: 0;
+        }
+        .quick-login {
+            background: none;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            color: #667eea;
+            border-radius: 8px;
+            padding: 2px 8px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .quick-login:hover {
+            background: rgba(102, 126, 234, 0.1);
+            border-color: #667eea;
+        }
+        .floating-shapes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        .shape {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+        .shape:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+        .shape:nth-child(2) {
+            width: 60px;
+            height: 60px;
+            top: 60%;
+            right: 20%;
+            animation-delay: 2s;
+        }
+        .shape:nth-child(3) {
+            width: 100px;
+            height: 100px;
+            bottom: 20%;
+            left: 20%;
+            animation-delay: 4s;
+        }
+        .shape:nth-child(4) {
+            width: 40px;
+            height: 40px;
+            top: 10%;
+            right: 10%;
+            animation-delay: 1s;
+        }
+        .shape:nth-child(5) {
+            width: 70px;
+            height: 70px;
+            bottom: 10%;
+            right: 30%;
+            animation-delay: 3s;
+        }
+        @keyframes float {
+            0%, 100% { 
+                transform: translateY(0px) rotate(0deg); 
+                opacity: 0.7;
+            }
+            50% { 
+                transform: translateY(-20px) rotate(180deg); 
+                opacity: 1;
+            }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .forgot-password {
+            text-align: center;
+            margin-top: 1rem;
+        }
+        .forgot-password a {
+            color: #999;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+        .forgot-password a:hover {
+            color: #667eea;
+        }
+        @media (max-width: 768px) {
+            .login-container {
+                margin: 1rem;
+                padding: 2rem;
+            }
+            .brand-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="container">
+        <div class="login-container">
+            <div class="brand-logo">
+                <i class="fas fa-cube"></i>
+                <div class="brand-title">Welcome Back</div>
+                <p class="brand-subtitle">Sign in to your account</p>
+            </div>
+
+            <div class="demo-credentials">
+                <h6><i class="fas fa-info-circle me-2"></i>Demo Credentials</h6>
+                <div class="demo-user">
+                    <span><strong>Admin:</strong> admin@demo.com / admin123</span>
+                    <button class="quick-login" onclick="quickLogin('admin')">Quick Login</button>
+                </div>
+                <div class="demo-user">
+                    <span><strong>User:</strong> user@demo.com / user123</span>
+                    <button class="quick-login" onclick="quickLogin('user')">Quick Login</button>
+                </div>
+            </div>
+
+            <div id="alert-container"></div>
+
+            <form id="loginForm">
+                <div class="form-floating">
+                    <i class="fas fa-envelope input-icon"></i>
+                    <input type="email" class="form-control" id="email" placeholder="Email" required>
+                    <label for="email">Email Address</label>
+                </div>
+
+                <div class="form-floating">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input type="password" class="form-control" id="password" placeholder="Password" required>
+                    <label for="password">Password</label>
+                    <button type="button" class="password-toggle" onclick="togglePassword()">
+                        <i class="fas fa-eye" id="toggleIcon"></i>
+                    </button>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-login" id="loginBtn">
+                    <span id="loginText">
+                        <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                    </span>
+                    <div class="spinner-border spinner-border-sm" role="status" style="display: none;">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </button>
+            </form>
+
+            <div class="forgot-password">
+                <a href="#" onclick="showForgotPassword()">Forgot your password?</a>
+            </div>
+
+            <div class="signup-link">
+                Don't have an account? <a href="signup.html">Sign up here</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Initialize demo users and sample data
+        function initializeDemoUsers() {
+            const users = JSON.parse(sessionStorage.getItem('pms_users')) || [];
+            
+            // Add demo users if they don't exist
+            const demoUsers = [
+                { 
+                    id: 1, 
+                    name: 'Admin User', 
+                    email: 'admin@demo.com', 
+                    password: 'admin123', 
+                    role: 'admin',
+                    createdAt: new Date().toISOString()
+                },
+                { 
+                    id: 2, 
+                    name: 'Regular User', 
+                    email: 'user@demo.com', 
+                    password: 'user123', 
+                    role: 'user',
+                    createdAt: new Date().toISOString()
+                }
+            ];
+
+            demoUsers.forEach(demoUser => {
+                if (!users.find(user => user.email === demoUser.email)) {
+                    users.push(demoUser);
+                }
+            });
+
+            sessionStorage.setItem('pms_users', JSON.stringify(users));
+
+            // Initialize sample products if none exist
+            if (!sessionStorage.getItem('pms_products')) {
+                const sampleProducts = [
+                    {
+                        id: 1,
+                        name: 'iPhone 15 Pro',
+                        description: 'Latest iPhone with titanium design and A17 Pro chip for professional photography and performance.',
+                        price: '₹99,999',
+                        priceValue: 99999,
+                        image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&h=300&fit=crop&crop=center',
+                        category: 'Electronics',
+                        badge: 'new',
+                        createdAt: new Date().toISOString()
+                    },
+                    {
+                        id: 2,
+                        name: 'MacBook Air M3',
+                        description: 'Ultra-thin laptop with M3 chip, all-day battery life, and stunning Retina display.',
+                        price: '₹1,29,999',
+                        priceValue: 129999,
+                        image: 'https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=300&fit=crop&crop=center',
+                        category: 'Electronics',
+                        badge: 'sale',
+                        createdAt: new Date(Date.now() - 86400000).toISOString()
+                    },
+                    {
+                        id: 3,
+                        name: 'iPad Pro',
+                        description: 'Professional tablet with M2 chip, stunning Liquid Retina display, and Apple Pencil support.',
+                        price: '₹79,999',
+                        priceValue: 79999,
+                        image: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=400&h=300&fit=crop&crop=center',
+                        category: 'Electronics',
+                        createdAt: new Date(Date.now() - 172800000).toISOString()
+                    },
+                    {
+                        id: 4,
+                        name: 'AirPods Pro',
+                        description: 'Wireless earbuds with active noise cancellation, spatial audio, and premium sound quality.',
+                        price: '₹24,999',
+                        priceValue: 24999,
+                        image: 'https://images.unsplash.com/photo-1484704849700-f032a568e944?w=400&h=300&fit=crop&crop=center',
+                        category: 'Audio',
+                        badge: 'new',
+                        createdAt: new Date(Date.now() - 259200000).toISOString()
+                    }
+                ];
+                sessionStorage.setItem('pms_products', JSON.stringify(sampleProducts));
+            }
+
+            // Initialize empty cart
+            if (!sessionStorage.getItem('pms_cart')) {
+                sessionStorage.setItem('pms_cart', JSON.stringify([]));
+            }
+
+            // Initialize empty gallery
+            if (!sessionStorage.getItem('pms_gallery_images')) {
+                sessionStorage.setItem('pms_gallery_images', JSON.stringify([]));
+            }
+        }
+
+        // Show alert messages
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alert-container');
+            alertContainer.innerHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'danger' ? 'fa-exclamation-circle' : 'fa-info-circle'} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+
+            // Auto-dismiss after 5 seconds
+            setTimeout(() => {
+                const alert = alertContainer.querySelector('.alert');
+                if (alert) {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                }
+            }, 5000);
+        }
+
+        // Toggle password visibility
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('toggleIcon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+
+        // Quick login function for demo
+        function quickLogin(userType) {
+            const credentials = {
+                admin: { email: 'admin@demo.com', password: 'admin123' },
+                user: { email: 'user@demo.com', password: 'user123' }
+            };
+
+            if (credentials[userType]) {
+                document.getElementById('email').value = credentials[userType].email;
+                document.getElementById('password').value = credentials[userType].password;
+                
+                // Trigger form submission
+                document.getElementById('loginForm').dispatchEvent(new Event('submit'));
+            }
+        }
+
+        // Show forgot password alert
+        function showForgotPassword() {
+            showAlert('Password recovery feature coming soon! For demo, use the provided credentials.', 'info');
+        }
+
+        // Login form handler
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const loginBtn = document.getElementById('loginBtn');
+            const loginText = document.getElementById('loginText');
+            const spinner = loginBtn.querySelector('.spinner-border');
+
+            // Validation
+            if (!email || !password) {
+                showAlert('Please fill in all fields.', 'danger');
+                return;
+            }
+
+            if (!isValidEmail(email)) {
+                showAlert('Please enter a valid email address.', 'danger');
+                return;
+            }
+
+            // Show loading state
+            loginBtn.classList.add('loading');
+            loginBtn.disabled = true;
+            loginText.style.display = 'none';
+            spinner.style.display = 'block';
+
+            // Simulate loading delay for better UX
+            setTimeout(() => {
+                // Get users from storage
+                const users = JSON.parse(sessionStorage.getItem('pms_users')) || [];
+
+                // Find user
+                const user = users.find(u => u.email === email && u.password === password);
+
+                if (!user) {
+                    showAlert('Invalid email or password. Please check your credentials and try again.', 'danger');
+                    resetLoginButton();
+                    return;
+                }
+
+                // Store current user
+                const currentUser = {
+                    id: user.id,
+                    name: user.name,
+                    email: user.email,
+                    role: user.role,
+                    loginTime: new Date().toISOString()
+                };
+
+                sessionStorage.setItem('pms_currentUser', JSON.stringify(currentUser));
+
+                // Show success message
+                showAlert(`Welcome back, ${user.name}!`, 'success');
+
+                // Redirect based on role
+                setTimeout(() => {
+                    if (user.role === 'admin') {
+                        window.location.href = 'admin-dashboard.html';
+                    } else {
+                        window.location.href = 'user-dashboard.html';
+                    }
+                }, 1500);
+
+            }, 1000); // 1 second delay for loading effect
+        });
+
+        // Reset login button state
+        function resetLoginButton() {
+            const loginBtn = document.getElementById('loginBtn');
+            const loginText = document.getElementById('loginText');
+            const spinner = loginBtn.querySelector('.spinner-border');
+
+            loginBtn.classList.remove('loading');
+            loginBtn.disabled = false;
+            loginText.style.display = 'inline';
+            spinner.style.display = 'none';
+        }
+
+        // Email validation helper
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        // Check if user is already logged in
+        function checkExistingLogin() {
+            const currentUser = JSON.parse(sessionStorage.getItem('pms_currentUser'));
+            if (currentUser) {
+                // User is already logged in, redirect to appropriate dashboard
+                if (currentUser.role === 'admin') {
+                    window.location.href = 'admin-dashboard.html';
+                } else {
+                    window.location.href = 'user-dashboard.html';
+                }
+            }
+        }
+
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Alt + A for admin quick login
+            if (e.altKey && e.key === 'a') {
+                e.preventDefault();
+                quickLogin('admin');
+            }
+            // Alt + U for user quick login
+            if (e.altKey && e.key === 'u') {
+                e.preventDefault();
+                quickLogin('user');
+            }
+        });
+
+        // Initialize on page load
+        window.addEventListener('load', function() {
+            initializeDemoUsers();
+            checkExistingLogin();
+            
+            // Focus on email input
+            document.getElementById('email').focus();
+        });
+
+        // Add input validation feedback
+        document.getElementById('email').addEventListener('blur', function() {
+            const email = this.value.trim();
+            if (email && !isValidEmail(email)) {
+                this.classList.add('is-invalid');
+            } else {
+                this.classList.remove('is-invalid');
+            }
+        });
+
+        document.getElementById('password').addEventListener('input', function() {
+            if (this.value.length > 0) {
+                this.classList.remove('is-invalid');
+            }
+        });
+
+        // Handle form reset
+        document.getElementById('loginForm').addEventListener('reset', function() {
+            document.querySelectorAll('.form-control').forEach(input => {
+                input.classList.remove('is-invalid');
+            });
+        });
+    </script>
+</body>
+</html>

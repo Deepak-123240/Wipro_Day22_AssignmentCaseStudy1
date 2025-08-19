@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard - PMS</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        .cart-badge {
+            background: #ff6b6b;
+            color: white;
+            border-radius: 50%;
+            padding: 0.2rem 0.5rem;
+            font-size: 0.8rem;
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            min-width: 20px;
+            text-align: center;
+        }
+        .main-content {
+            padding: 2rem 0;
+        }
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            height: 100%;
+            position: relative;
+        }
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+        .product-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        .product-card:hover .product-image {
+            transform: scale(1.05);
+        }
+        .product-body {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            height: calc(100% - 200px);
+        }
+        .product-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+        .product-description {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+            flex-grow: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .product-price {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+        .btn-add-cart {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-weight: 600;
+            color: white;
+            width: 100%;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-add-cart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+            color: white;
+        }
+        .btn-add-cart:active {
+            transform: scale(0.98);
+        }
+        .btn-add-cart.adding {
+            background: #28a745;
+        }
+        .welcome-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3rem 0;
+            margin-bottom: 2rem;
+            border-radius: 0 0 30px 30px;
+        }
+        .welcome-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        .welcome-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #666;
+        }
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: #ccc;
+        }
+        .filter-section {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        .search-box {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 0.75rem;
+            transition: all 0.3s ease;
+        }
+        .search-box:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+            outline: none;
+        }
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+        .spinner-border-custom {
+            color: #667eea;
+        }
+        .product-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ff6b6b;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 1;
+        }
+        .product-badge.new {
+            background: #28a745;
+        }
+        .product-badge.sale {
+            background: #ffc107;
+            color: #333;
+        }
+        .stats-section {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        @media (max-width: 768px) {
+            .welcome-title {
+                font-size: 2rem;
+            }
+            .product-card {
+                margin-bottom: 1.5rem;
+            }
+            .filter-section .row > div {
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-cube me-2"></i>PMS Store
+            </a>
+            <div class="navbar-nav ms-auto d-flex flex-row align-items-center">
+                <span class="navbar-text me-4" id="userGreeting"></span>
+                <a href="cart.html" class="btn btn-outline-light me-3 position-relative">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span id="cartCount" class="cart-badge">0</span>
+                </a>
+                <div class="dropdown">
+                    <button class="btn btn-outline-light dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown">
+                        <i class="fas fa-user me-2"></i>Account
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="profile.html"><i class="fas fa-user-edit me-2"></i>Profile</a></li>
+                        <li><a class="dropdown-item" href="orders.html"><i class="fas fa-box me-2"></i>My Orders</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#" onclick="logout()"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Welcome Section -->
+    <div class="welcome-section">
+        <div class="container text-center">
+            <h1 class="welcome-title">Welcome to PMS Store</h1>
+            <p class="welcome-subtitle">Discover amazing products at great prices</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container main-content">
+        <!-- Stats Section -->
+        <div class="stats-section">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="stat-item">
+                        <div class="stat-number" id="totalProducts">0</div>
+                        <div class="stat-label">Products Available</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-item">
+                        <div class="stat-number" id="cartItems">0</div>
+                        <div class="stat-label">Items in Cart</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-item">
+                        <div class="stat-number" id="totalOrders">0</div>
+                        <div class="stat-label">Total Orders</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search and Filter -->
+        <div class="filter-section">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="fas fa-search text-muted"></i>
+                        </span>
+                        <input type="text" class="form-control search-box border-start-0" id="searchInput" placeholder="Search products...">
+                    </div>
+                </div>
+                <div class="col-md-3 mt-3 mt-md-0">
+                    <select class="form-select search-box" id="sortSelect">
+                        <option value="">Sort by</option>
+                        <option value="name">Name (A-Z)</option>
+                        <option value="name-desc">Name (Z-A)</option>
+                        <option value="price-low">Price (Low to High)</option>
+                        <option value="price-high">Price (High to Low)</option>
+                        <option value="newest">Newest First</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mt-3 mt-md-0">
+                    <button class="btn btn-outline-primary w-100" onclick="clearFilters()">
+                        <i class="fas fa-refresh me-2"></i>Clear Filters
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Section -->
+        <h2 class="section-title">Our Products</h2>
+        
+        <!-- Loading Spinner -->
+        <div id="loadingSpinner" class="loading-spinner">
+            <div class="spinner-border spinner-border-custom" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Loading products...</p>
+        </div>
+
+        <!-- Alert Container -->
+        <div id="alert-container"></div>
+        
+        <!-- Products Container -->
+        <div id="products-container" class="row g-4"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let allProducts = [];
+        let cart = [];
+        let currentUser = null;
+
+        // Check authentication
+        function checkAuth() {
+            currentUser = JSON.parse(sessionStorage.getItem('pms_currentUser'));
+            if (!currentUser || currentUser.role !== 'user') {
+                window.location.href = 'login.html';
+                return false;
+            }
+            document.getElementById('userGreeting').textContent = `Welcome, ${currentUser.name}`;
+            return true;
+        }
+
+        // Load products with loading animation
+        function loadProducts() {
+            showLoading(true);
+            
+            // Simulate loading delay for better UX
+            setTimeout(() => {
+                const products = JSON.parse(sessionStorage.getItem('pms_products')) || [];
+                allProducts = products;
+                
+                // Add sample data if no products exist
+                if (products.length === 0) {
+                    allProducts = getSampleProducts();
+                    sessionStorage.setItem('pms_products', JSON.stringify(allProducts));
+                }
+                
+                displayProducts(allProducts);
+                updateStats();
+                showLoading(false);
+            }, 800);
+        }
+
+        // Get sample products if none exist
+        function getSampleProducts() {
+            return [
+                {
+                    id: 1,
+                    name: "Wireless Headphones",
+                    description: "High-quality wireless headphones with noise cancellation and premium sound quality.",
+                    price: "₹2,999",
+                    priceValue: 2999,
+                    image: "https://images.unsplash.com/photo-1484704849700-f032a568e944?w=400&h=300&fit=crop&crop=center",
+                    category: "Electronics",
+                    badge: "new",
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: 2,
+                    name: "Smartphone",
+                    description: "Latest smartphone with advanced camera and long-lasting battery life.",
+                    price: "₹15,999",
+                    priceValue: 15999,
+                    image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&h=300&fit=crop&crop=center",
+                    category: "Electronics",
+                    badge: "sale",
+                    createdAt: new Date(Date.now() - 86400000).toISOString()
+                },
+                {
+                    id: 3,
+                    name: "Laptop",
+                    description: "High-performance laptop perfect for work and entertainment.",
+                    price: "₹45,999",
+                    priceValue: 45999,
+                    image: "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=300&fit=crop&crop=center",
+                    category: "Electronics",
+                    createdAt: new Date(Date.now() - 172800000).toISOString()
+                },
+                {
+                    id: 4,
+                    name: "Vintage Watch",
+                    description: "Elegant vintage watch with premium materials and classic design.",
+                    price: "₹8,999",
+                    priceValue: 8999,
+                    image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&h=300&fit=crop&crop=center",
+                    category: "Accessories",
+                    createdAt: new Date(Date.now() - 259200000).toISOString()
+                },
+                {
+                    id: 5,
+                    name: "Sunglasses",
+                    description: "Stylish sunglasses with UV protection and comfortable fit.",
+                    price: "₹1,999",
+                    priceValue: 1999,
+                    image: "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=400&h=300&fit=crop&crop=center",
+                    category: "Accessories",
+                    badge: "new",
+                    createdAt: new Date(Date.now() - 345600000).toISOString()
+                },
+                {
+                    id: 6,
+                    name: "Red Sneakers",
+                    description: "Comfortable and stylish sneakers perfect for any occasion.",
+                    price: "₹3,499",
+                    priceValue: 3499,
+                    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&h=300&fit=crop&crop=center",
+                    category: "Footwear",
+                    createdAt: new Date(Date.now() - 432000000).toISOString()
+                }
+            ];
+        }
+
+        // Show/hide loading spinner
+        function showLoading(show) {
+            const spinner = document.getElementById('loadingSpinner');
+            const container = document.getElementById('products-container');
+            
+            if (show) {
+                spinner.style.display = 'block';
+                container.style.display = 'none';
+            } else {
+                spinner.style.display = 'none';
+                container.style.display = 'block';
+            }
+        }
+
+        // Display products
+        function displayProducts(products) {
+            const container = document.getElementById('products-container');
+
+            if (products.length === 0) {
+                container.innerHTML = `
+                    <div class="col-12">
+                        <div class="empty-state">
+                            <i class="fas fa-box-open"></i>
+                            <h4>No Products Available</h4>
+                            <p>Check back later for new products or try adjusting your search filters!</p>
+                            <button class="btn btn-primary mt-3" onclick="clearFilters()">
+                                <i class="fas fa-refresh me-2"></i>Clear Filters
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = products.map(product => `
+                <div class="col-lg-4 col-md-6">
+                    <div class="product-card">
+                        ${product.badge ? `<div class="product-badge ${product.badge}">${product.badge.toUpperCase()}</div>` : ''}
+                        <img src="${product.image}" alt="${product.name}" class="product-image" onerror="this.src='https://via.placeholder.com/400x300?text=No+Image'">
+                        <div class="product-body">
+                            <h5 class="product-title">${product.name}</h5>
+                            <p class="product-description">${product.description}</p>
+                            <div class="product-price">${product.price}</div>
+                            <button class="btn btn-add-cart" onclick="addToCart(${product.id})" id="btn-${product.id}">
+                                <i class="fas fa-cart-plus me-2"></i>Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Load cart
+        function loadCart() {
+            cart = JSON.parse(sessionStorage.getItem('pms_cart')) || [];
+            updateCartCount();
+        }
+
+        // Update cart count
+        function updateCartCount() {
+            const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
+            document.getElementById('cartCount').textContent = cartCount;
+            document.getElementById('cartItems').textContent = cartCount;
+        }
+
+        // Update statistics
+        function updateStats() {
+            document.getElementById('totalProducts').textContent = allProducts.length;
+            
+            const orders = JSON.parse(sessionStorage.getItem('pms_user_orders')) || [];
+            document.getElementById('totalOrders').textContent = orders.length;
+        }
+
+        // Add to cart with animation
+        function addToCart(productId) {
+            const product = allProducts.find(p => p.id === productId);
+            if (!product) return;
+
+            const button = document.getElementById(`btn-${productId}`);
+            button.classList.add('adding');
+            button.innerHTML = '<i class="fas fa-check me-2"></i>Added!';
+
+            const existingItem = cart.find(item => item.id === productId);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    priceValue: product.priceValue,
+                    image: product.image,
+                    quantity: 1
+                });
+            }
+
+            sessionStorage.setItem('pms_cart', JSON.stringify(cart));
+            updateCartCount();
+            showAlert(`${product.name} added to cart!`, 'success');
+
+            // Reset button after animation
+            setTimeout(() => {
+                button.classList.remove('adding');
+                button.innerHTML = '<i class="fas fa-cart-plus me-2"></i>Add to Cart';
+            }, 1500);
+        }
+
+        // Show alert with auto-dismiss
+        function showAlert(message, type) {
+            const container = document.getElementById('alert-container');
+            const alertId = 'alert-' + Date.now();
+            
+            container.innerHTML = `
+                <div id="${alertId}" class="alert alert-${type} alert-dismissible fade show" role="alert">
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            
+            // Auto-hide after 3 seconds
+            setTimeout(() => {
+                const alert = document.getElementById(alertId);
+                if (alert) {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                }
+            }, 3000);
+        }
+
+        // Search functionality with debouncing
+        let searchTimeout;
+        document.getElementById('searchInput').addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase().trim();
+            
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                if (searchTerm === '') {
+                    displayProducts(allProducts);
+                } else {
+                    const filteredProducts = allProducts.filter(product =>
+                        product.name.toLowerCase().includes(searchTerm) ||
+                        product.description.toLowerCase().includes(searchTerm) ||
+                        (product.category && product.category.toLowerCase().includes(searchTerm))
+                    );
+                    displayProducts(filteredProducts);
+                }
+            }, 300);
+        });
+
+        // Sort functionality
+        document.getElementById('sortSelect').addEventListener('change', function() {
+            const sortBy = this.value;
+            let sortedProducts = [...allProducts];
+
+            switch (sortBy) {
+                case 'name':
+                    sortedProducts.sort((a, b) => a.name.localeCompare(b.name));
+                    break;
+                case 'name-desc':
+                    sortedProducts.sort((a, b) => b.name.localeCompare(a.name));
+                    break;
+                case 'price-low':
+                    sortedProducts.sort((a, b) => (a.priceValue || 0) - (b.priceValue || 0));
+                    break;
+                case 'price-high':
+                    sortedProducts.sort((a, b) => (b.priceValue || 0) - (a.priceValue || 0));
+                    break;
+                case 'newest':
+                    sortedProducts.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+                    break;
+                default:
+                    sortedProducts = allProducts;
+            }
+
+            displayProducts(sortedProducts);
+        });
+
+        // Clear all filters
+        function clearFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('sortSelect').value = '';
+            displayProducts(allProducts);
+            showAlert('Filters cleared!', 'info');
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                sessionStorage.clear();
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Initialize page
+        window.addEventListener('load', function() {
+            if (checkAuth()) {
+                loadProducts();
+                loadCart();
+            }
+        });
+
+        // Handle page visibility for real-time updates
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) {
+                loadCart(); // Refresh cart when page becomes visible
+            }
+        });
+    </script>
+</body>
+</html>
